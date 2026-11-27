@@ -1,11 +1,492 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Christian Santana | Portafolio">
+	<canvas id="matrix-canvas"></canvas>
+	<div class="glow-background" id="glow-bg"></div>
+	
+	<main class="layout-container">
+		<aside class="profile-section">
+			<div class="image-wrapper">
+				<img src="/profile.jpeg" alt="Christian Santana" class="profile-pic" />
+				<div class="online-badge">Disponible</div>
+			</div>
+			
+			<h1 class="name">Christian Santana</h1>
+			<p class="subtitle">Desarrollador Web & Especialista en IA</p>
+			
+			<div class="quick-info">
+				<span>📍 Cuba</span>
+				<span>🎓 UCLV (1er año)</span>
+			</div>
+
+			<div class="actions">
+				<a href="mailto:cssierra1234@gmail.com" class="btn primary">Contratar</a>
+				<a href="https://github.com/cssierra1234-ux" target="_blank" rel="noopener" class="btn secondary">GitHub</a>
+			</div>
+			
+			<div class="skills-tags">
+				<span>Python</span>
+				<span>C++</span>
+				<span>Java (Básico)</span>
+				<span>HTML5</span>
+				<span>CSS3</span>
+				<span>JavaScript</span>
+				<span>Git</span>
+				<span>GitHub</span>
+				<span>IA</span>
+				<span>Big Data</span>
+				<span>Ciencia de Datos</span>
+				<span>Linux</span>
+				<span>Redes</span>
+				<span>Servidores</span>
+				<span>Hardware</span>
+				<span>Docencia</span>
+				<span>Marketing Digital</span>
+				<span>Automatización</span>
+			</div>
+		</aside>
+
+		<section class="terminal-section">
+			<div class="terminal-window">
+				<header class="terminal-header">
+					<div class="dots">
+						<span class="dot red"></span>
+						<span class="dot yellow"></span>
+						<span class="dot green"></span>
+					</div>
+					<span class="title">christian@cachyos:~</span>
+				</header>
+
+				<div class="terminal-body">
+					<div class="line">
+						<span class="prompt">$</span> <span class="cmd">whoami</span>
+						<p class="role"><span id="typewriter"></span><span class="cursor">_</span></p>
+					</div>
+
+					<div class="line">
+						<span class="prompt">$</span> <span class="cmd">cat perfil.txt</span>
+						<p>Estudiante de Ciencias de la Computación. Destacada base en lógica matemática y resolución de problemas. Formación en Desarrollo Web, IA, Ciencia de Datos y Ciberseguridad.</p>
+					</div>
+
+					<div class="line">
+						<span class="prompt">$</span> <span class="cmd">cat experiencia.log</span>
+						<div class="experience-list">
+							<div class="exp-item">
+								<span class="date">[2026 - Presente]</span>
+								<span class="exp-title">Docente de Matemáticas - CUM</span>
+							</div>
+							<div class="exp-item">
+								<span class="date">[2025 - 2026]</span>
+								<span class="exp-title">Admin de Sistemas y Redes - EAM Motembo</span>
+							</div>
+							<div class="exp-item">
+								<span class="date">[2019 - Presente]</span>
+								<span class="exp-title">Técnico en Reparación de Electrónica</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="line">
+						<span class="prompt">$</span> <span class="cmd">ls habilidades/</span>
+						<div class="grid-skills">
+							<span>Desarrollo Web</span>
+							<span>IA & Datos</span>
+							<span>Redes & Linux</span>
+							<span>Docencia & Hardware</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
 </Layout>
+
+<script>
+	const roles = ["Desarrollador Web", "Entusiasta de Ciberseguridad", "Especialista en IA"];
+	const typewriter = document.getElementById("typewriter")!;
+	const glowBg = document.getElementById("glow-bg")!;
+	
+	let roleIndex = 0;
+	let charIndex = 0;
+	let isDeleting = false;
+
+	const type = () => {
+		const current = roles[roleIndex];
+		typewriter.textContent = current.substring(0, isDeleting ? --charIndex : ++charIndex);
+		
+		let speed = isDeleting ? 40 : 80;
+		
+		if (!isDeleting && charIndex === current.length) {
+			speed = 2000; 
+			isDeleting = true;
+		} else if (isDeleting && charIndex === 0) {
+			isDeleting = false; 
+			roleIndex = (roleIndex + 1) % roles.length; 
+			speed = 500;
+		}
+		
+		setTimeout(type, speed);
+	};
+
+	setTimeout(type, 1000);
+
+	document.addEventListener("mousemove", (e) => {
+		glowBg.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+	});
+
+	const canvas = document.getElementById("matrix-canvas")! as HTMLCanvasElement;
+	const ctx = canvas.getContext("2d")!;
+	
+	let width = canvas.width = window.innerWidth;
+	let height = canvas.height = window.innerHeight;
+	
+	const chars = "0123456789".split("");
+	const fontSize = 16;
+	let columns = width / fontSize;
+	let drops = Array(Math.floor(columns)).fill(1);
+
+	const drawMatrix = () => {
+		ctx.fillStyle = "rgba(5, 5, 5, 0.05)";
+		ctx.fillRect(0, 0, width, height);
+		
+		ctx.fillStyle = "#ff003c";
+		ctx.font = fontSize + "px monospace";
+
+		for (let i = 0; i < drops.length; i++) {
+			const text = chars[Math.floor(Math.random() * chars.length)];
+			ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+			
+			if (drops[i] * fontSize > height && Math.random() > 0.975) {
+				drops[i] = 0;
+			}
+			drops[i]++;
+		}
+	};
+
+	setInterval(drawMatrix, 50);
+
+	window.addEventListener("resize", () => {
+		width = canvas.width = window.innerWidth;
+		height = canvas.height = window.innerHeight;
+		columns = width / fontSize;
+		drops = Array(Math.floor(columns)).fill(1);
+	});
+</script>
+
+<style>
+	:root {
+		--bg: #050505;
+		--card-bg: rgba(20, 20, 20, 0.6);
+		--border: rgba(255, 255, 255, 0.1);
+		--red: #ff003c;
+		--green: #00ff66;
+		--text: #e0e0e0;
+		--muted: #888;
+	}
+
+	:global(body) {
+		background-color: var(--bg);
+		color: var(--text);
+		font-family: 'Inter', system-ui, -apple-system, sans-serif;
+		margin: 0;
+		padding: 2rem;
+		min-height: 100vh;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		overflow-x: hidden;
+	}
+
+	#matrix-canvas {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		z-index: -1;
+		opacity: 0.4;
+	}
+
+	.glow-background {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 600px;
+		height: 600px;
+		background: radial-gradient(circle, rgba(255,0,60,0.15) 0%, rgba(5,5,5,0) 70%);
+		transform: translate(-50%, -50%);
+		pointer-events: none;
+		z-index: 0;
+		transition: transform 0.1s ease-out;
+	}
+
+	.layout-container {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: 1fr 1.2fr;
+		gap: 2rem;
+		max-width: 1100px;
+		width: 100%;
+	}
+
+	.profile-section {
+		background: var(--card-bg);
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		padding: 2.5rem;
+		backdrop-filter: blur(12px);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+	}
+
+	.image-wrapper {
+		position: relative;
+		margin-bottom: 1.5rem;
+	}
+
+	.profile-pic {
+		width: 140px;
+		height: 140px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 3px solid var(--border);
+		filter: grayscale(100%) contrast(1.2);
+		transition: all 0.4s ease;
+	}
+
+	.profile-pic:hover {
+		filter: grayscale(0%);
+		border-color: var(--red);
+		box-shadow: 0 0 25px rgba(255, 0, 60, 0.4);
+		transform: scale(1.05);
+	}
+
+	.online-badge {
+		position: absolute;
+		bottom: 5px;
+		right: 10px;
+		background: var(--bg);
+		color: var(--green);
+		font-size: 0.75rem;
+		padding: 2px 8px;
+		border-radius: 12px;
+		border: 1px solid var(--green);
+		font-weight: bold;
+	}
+
+	.name {
+		font-size: 2rem;
+		margin: 0 0 0.5rem 0;
+		color: #fff;
+		letter-spacing: -0.5px;
+	}
+
+	.subtitle {
+		color: var(--muted);
+		margin: 0 0 1.5rem 0;
+		font-size: 1rem;
+	}
+
+	.quick-info {
+		display: flex;
+		gap: 1rem;
+		font-size: 0.85rem;
+		color: var(--muted);
+		margin-bottom: 1.5rem;
+	}
+
+	.actions {
+		display: flex;
+		gap: 1rem;
+		width: 100%;
+		margin-bottom: 1.5rem;
+	}
+
+	.btn {
+		flex: 1;
+		padding: 0.8rem;
+		border-radius: 8px;
+		text-decoration: none;
+		font-weight: 600;
+		font-size: 0.9rem;
+		text-align: center;
+		transition: all 0.2s;
+	}
+
+	.btn.primary {
+		background: var(--red);
+		color: #fff;
+		border: 1px solid var(--red);
+	}
+
+	.btn.primary:hover {
+		background: transparent;
+		color: var(--red);
+	}
+
+	.btn.secondary {
+		background: transparent;
+		color: var(--text);
+		border: 1px solid var(--border);
+	}
+
+	.btn.secondary:hover {
+		border-color: var(--text);
+		background: rgba(255,255,255,0.05);
+	}
+
+	.skills-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: center;
+	}
+
+	.skills-tags span {
+		background: rgba(255, 0, 60, 0.1);
+		color: var(--red);
+		padding: 0.4rem 0.8rem;
+		border-radius: 6px;
+		font-size: 0.75rem;
+		border: 1px solid rgba(255, 0, 60, 0.2);
+	}
+
+	.terminal-section {
+		display: flex;
+		align-items: center;
+	}
+
+	.terminal-window {
+		width: 100%;
+		background: #0a0a0a;
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		overflow: hidden;
+		box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+	}
+
+	.terminal-header {
+		background: #151515;
+		padding: 12px;
+		display: flex;
+		align-items: center;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.dots {
+		display: flex;
+		gap: 8px;
+	}
+
+	.dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+	}
+
+	.red { background: var(--red); }
+	.yellow { background: #ffb800; }
+	.green { background: var(--green); }
+
+	.title {
+		margin-left: auto;
+		font-family: monospace;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+
+	.terminal-body {
+		padding: 2rem;
+		font-family: 'Fira Code', monospace;
+		font-size: 0.9rem;
+		line-height: 1.6;
+	}
+
+	.line {
+		margin-bottom: 1.5rem;
+	}
+
+	.prompt {
+		color: var(--red);
+		font-weight: bold;
+	}
+
+	.cmd {
+		color: var(--green);
+	}
+
+	.role {
+		color: var(--text);
+		margin: 0.5rem 0 0 1rem;
+		font-size: 1.1rem;
+	}
+
+	.cursor {
+		animation: blink 1s step-end infinite;
+		color: var(--red);
+	}
+
+	.terminal-body p {
+		color: var(--muted);
+		margin: 0.5rem 0 0 1rem;
+	}
+
+	.experience-list {
+		margin: 0.5rem 0 0 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+	}
+
+	.exp-item {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.date {
+		color: var(--red);
+		font-size: 0.8rem;
+	}
+
+	.exp-title {
+		color: var(--text);
+	}
+
+	.grid-skills {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem;
+		margin: 0.5rem 0 0 1rem;
+	}
+
+	.grid-skills span {
+		color: var(--text);
+		background: #151515;
+		padding: 0.4rem 0.6rem;
+		border-radius: 4px;
+		font-size: 0.8rem;
+		border: 1px solid #222;
+	}
+
+	@keyframes blink {
+		50% { opacity: 0; }
+	}
+
+	@media (max-width: 900px) {
+		.layout-container {
+			grid-template-columns: 1fr;
+		}
+		.glow-background {
+			display: none;
+		}
+		:global(body) {
+			padding: 1rem;
+		}
+	}
+</style>
